@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LazyCosrent" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary_pink</item>
+        <item name="colorPrimaryDark">@color/primary_pink_dark</item>
+        <item name="colorAccent">@color/color_accent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

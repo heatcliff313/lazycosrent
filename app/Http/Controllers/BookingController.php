@@ -1,85 +1,80 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Katalog;
-use Illuminate\Http\Request;
+
+use App\Http\Requests\StoreBookingRequest;
+use App\Mail\BookingSuccessMail;
 use App\Models\Booking;
+use App\Models\Katalog;
+use App\Services\BookingAvailability;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class BookingController extends Controller
 {
+    public function __construct(private BookingAvailability $availability)
+    {
+    }
+
     public function create(Katalog $katalog)
     {
         return view('booking.create', compact('katalog'));
     }
 
-    public function store(Request $request, Katalog $katalog)
+    public function store(StoreBookingRequest $request, Katalog $katalog)
     {
-        
-        $request->validate([
-            'tanggal_mulai' => 'required|date',
-            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
-            'bukti_pembayaran' => 'required|file|mimes:png,jpg,jpeg,pdf|max:5120'
-        ]);
+        $data = $request->validated();
+        $tanggalMulai = Carbon::parse($data['tanggal_mulai'])->startOfDay();
+        $tanggalSelesai = Carbon::parse($data['tanggal_selesai'])->startOfDay();
+        $buktiPath = null;
 
-        $tanggalMulai = Carbon::parse($request->tanggal_mulai);
-        $tanggalSelesai = Carbon::parse($request->tanggal_selesai);
+        try {
+            $booking = DB::transaction(function () use ($request, $katalog, $data, $tanggalMulai, $tanggalSelesai, &$buktiPath) {
+                $lockedKatalog = Katalog::whereKey($katalog->getKey())->lockForUpdate()->firstOrFail();
 
-        $blockedStart = $tanggalMulai->copy()->subDay();
-        $blockedEnd   = $tanggalSelesai->copy()->addDay();
+                if (!$this->availability->isAvailable($lockedKatalog, $tanggalMulai, $tanggalSelesai)) {
+                    throw ValidationException::withMessages([
+                        'tanggal_mulai' => 'Tanggal tidak tersedia karena sudah dibooking.',
+                    ]);
+                }
 
-        $conflict = Booking::where('katalog_id', $katalog->id)
-            ->whereIn('status', ['menunggu','disetujui'])
-            ->where(function ($query) use ($blockedStart, $blockedEnd) {
-                $query->whereDate('tanggal_mulai', '<=', $blockedEnd)
-                      ->whereDate('tanggal_selesai', '>=', $blockedStart);
-            })
-            ->exists();
+                $buktiPath = $request->file('bukti_pembayaran')->store('bukti', 'local');
+                $durasi = $tanggalMulai->diffInDays($tanggalSelesai) + 1;
+                $harga = (int) $lockedKatalog->harga;
 
-        if ($conflict) {
-            return back()->with('error', 'Tanggal tidak tersedia karena sudah dibooking.');
+                return $request->user()->rentals()->create([
+                    'katalog_id' => $lockedKatalog->id,
+                    'tanggal_mulai' => $tanggalMulai->toDateString(),
+                    'tanggal_selesai' => $tanggalSelesai->toDateString(),
+                    'ukuran' => $data['ukuran'] ?? null,
+                    'harga_per_hari' => $harga,
+                    'total_biaya' => $durasi * $harga,
+                    'deposit' => 0,
+                    'denda' => 0,
+                    'bukti_pembayaran' => $buktiPath,
+                ]);
+            });
+        } catch (Throwable $e) {
+            if ($buktiPath) {
+                Storage::disk('local')->delete($buktiPath);
+            }
+
+            throw $e;
         }
 
-        $bukti = $request->file('bukti_pembayaran')
-            ->store('bukti', 'public');
-
-        Booking::create([
-            'user_id' => auth()->id(),
-            'katalog_id' => $katalog->id,
-            'tanggal_mulai' => $request->tanggal_mulai,
-            'tanggal_selesai' => $request->tanggal_selesai,
-            'bukti_pembayaran' => $bukti,
-            'status' => 'menunggu'
-        ]);
+        Mail::to($request->user()->email)->queue(new BookingSuccessMail($booking));
 
         return redirect()->route('dashboard')
-    ->with('success', 'Booking berhasil! Silakan cek status penyewaan Anda.');
+            ->with('success', 'Booking berhasil! Silakan cek status penyewaan Anda.');
     }
-
 
     public function blockedDates(Katalog $katalog)
-{
-    $bookings = Booking::where('katalog_id', $katalog->id)
-        ->whereIn('status', ['menunggu','disetujui'])
-        ->get();
-
-    $blocked = [];
-
-    foreach ($bookings as $booking) {
-
-        $start = Carbon::parse($booking->tanggal_mulai)
-                    ->subDay();
-
-        $end = Carbon::parse($booking->tanggal_selesai)
-                    ->addDay();
-
-        $period = \Carbon\CarbonPeriod::create($start, $end);
-
-        foreach ($period as $date) {
-            $blocked[] = $date->format('Y-m-d');
-        }
+    {
+        return response()->json($this->availability->blockedDates($katalog));
     }
-
-    return response()->json(array_unique($blocked));
-}
 }

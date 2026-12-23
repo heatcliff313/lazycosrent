@@ -12,24 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('bookings', function (Blueprint $table) {
-    $table->id();
+            $table->id();
 
-    $table->foreignId('user_id')->constrained()->onDelete('cascade');
-    $table->foreignId('katalog_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->foreignId('katalog_id')->constrained('katalog')->restrictOnDelete();
 
-    $table->date('tanggal_mulai');
-    $table->date('tanggal_selesai');
+            $table->date('tanggal_mulai');
+            $table->date('tanggal_selesai');
 
-    $table->string('bukti_pembayaran');
-
-    $table->enum('status', [
-        'menunggu',
-        'disetujui',
-        'ditolak'
-    ])->default('menunggu');
-
-    $table->timestamps();
-});
+            $table->timestamps();
+        });
     }
 
     /**

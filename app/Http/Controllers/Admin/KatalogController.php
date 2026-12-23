@@ -3,18 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\KatalogRequest;
 use App\Models\Katalog;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class KatalogController extends Controller
 {
     public function index()
     {
-      $katalog = Katalog::latest()->get();
+        $katalog = Katalog::latest()->paginate(15);
 
-    return view('admin.katalog.index', [
-        'katalog' => $katalog
-    ]);
+        return view('admin.katalog.index', [
+            'katalog' => $katalog,
+        ]);
     }
 
     public function create()
@@ -22,16 +23,9 @@ class KatalogController extends Controller
         return view('admin.katalog.create');
     }
 
-    public function store(Request $request)
+    public function store(KatalogRequest $request)
     {
-        $data = $request->validate([
-            'nama' => 'required',
-            'deskripsi' => 'nullable',
-            'harga' => 'required|integer',
-            'kategori' => 'required|in:anime,game',
-            'ukuran' => 'required|array',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
-        ]);
+        $data = $request->validated();
 
         if ($request->hasFile('gambar')) {
             $data['gambar'] = $request->file('gambar')->store('katalog', 'public');
@@ -40,7 +34,7 @@ class KatalogController extends Controller
         Katalog::create($data);
 
         return redirect()->route('admin.katalog.index')
-            ->with('success','Katalog berhasil ditambahkan');
+            ->with('success', 'Katalog berhasil ditambahkan');
     }
 
     public function edit(Katalog $katalog)
@@ -48,30 +42,36 @@ class KatalogController extends Controller
         return view('admin.katalog.edit', compact('katalog'));
     }
 
-    public function update(Request $request, Katalog $katalog)
+    public function update(KatalogRequest $request, Katalog $katalog)
     {
-        $data = $request->validate([
-            'nama' => 'required',
-            'deskripsi' => 'nullable',
-            'harga' => 'required|integer',
-            'kategori' => 'required|in:anime,game',
-            'ukuran' => 'required|array',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
-        ]);
+        $oldImage = $katalog->gambar;
+        $data = $request->validated();
+        $newImage = null;
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('katalog', 'public');
+            $newImage = $request->file('gambar')->store('katalog', 'public');
+            $data['gambar'] = $newImage;
         }
 
         $katalog->update($data);
 
-        return redirect()->route('katalog.index')
-            ->with('success','Katalog berhasil diupdate');
+        if ($newImage && $oldImage && $oldImage !== $newImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        return redirect()->route('admin.katalog.index')
+            ->with('success', 'Katalog berhasil diupdate');
     }
 
     public function destroy(Katalog $katalog)
     {
+        // Keep the image when active booking history still references this katalog.
+        if ($katalog->bookings()->doesntExist() && $katalog->gambar) {
+            Storage::disk('public')->delete($katalog->gambar);
+        }
+
         $katalog->delete();
-        return back()->with('success','Katalog berhasil dihapus');
+
+        return back()->with('success', 'Katalog berhasil dihapus');
     }
 }

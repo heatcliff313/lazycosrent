@@ -3,25 +3,32 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Katalog extends Model
 {
-   protected $table = 'katalog';
-   protected $casts = [
-    'ukuran' => 'array',
-];
+    use SoftDeletes;
+
+    protected $table = 'katalog';
+
+    protected $casts = [
+        'ukuran' => 'array',
+        'harga' => 'integer',
+        'stok' => 'integer',
+    ];
 
     protected $fillable = [
-    'nama',
-    'deskripsi',
-    'harga',
-    'kategori',
-    'ukuran',
-    'gambar'
+        'nama',
+        'deskripsi',
+        'harga',
+        'kategori',
+        'ukuran',
+        'stok',
+        'gambar',
     ];
 
     public function bookings()
-{
-    return $this->hasMany(Booking::class);
-}
+    {
+        return $this->hasMany(Booking::class);
+    }
 }

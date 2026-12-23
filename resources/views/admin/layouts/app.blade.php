@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Admin Panel - Lazy Cosrent</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#d81b60">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192x192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192x192.png') }}">
 
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -54,6 +58,18 @@
         .card-blue { background: linear-gradient(45deg,#2193b0,#6dd5ed); }
         .card-purple { background: linear-gradient(45deg,#cc2b5e,#753a88); }
         .card-green { background: linear-gradient(45deg,#11998e,#38ef7d); }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+            }
+            .content {
+                margin-left: 0;
+                padding: 15px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -67,12 +83,13 @@
         <i class="fa fa-chart-line"></i> Dashboard
     </a>
 
-    <a class="nav-link {{ request()->routeIs('katalog.index') ? 'active text-pink fw-semibold' : '' }}"
+    <a class="nav-link {{ request()->routeIs('admin.katalog.*') ? 'active text-pink fw-semibold' : '' }}"
        href="{{ route('admin.katalog.index') }}">
         <i class="fa fa-calendar"></i> Katalog
     </a>
 
-    <a href="{{ route('admin.penyewaan.index') }}">
+    <a class="nav-link {{ request()->routeIs('admin.penyewaan.*') ? 'active text-pink fw-semibold' : '' }}"
+       href="{{ route('admin.penyewaan.index') }}">
         <i class="fa fa-calendar"></i> Kelola Penyewaan
     </a>
     <form action="{{ route('logout') }}" method="POST">

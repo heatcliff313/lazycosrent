@@ -8,7 +8,7 @@
         <p class="text-muted">Kelola data kostum yang tersedia</p>
     </div>
 
-    <a href="{{ route('admin.katalog.create') }}" class="btn btn-danger card card-stat card-purple p-3">
+    <a href="{{ route('admin.katalog.create') }}" class="btn btn-danger card card-stat p-3" style="background-color: #e83e8c; color: white;">
         + Tambah Kostum
     </a>
 </div>
@@ -67,8 +67,8 @@
                           
                           class="d-inline">
 
-                        <button class="btn btn-secondary border-1">
-                          <i class="bi bi-pencil-square"></i> Edit
+                        <button class="btn btn-primary border-1">
+                          <i class="bi bi-pencil-square"></i> 
                             <!-- ubah jadi icon -->
                         </button>
                     </form>
@@ -79,7 +79,7 @@
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-danger border-1">
-                          <i class="bi bi-trash3"></i> Hapus
+                          <i class="bi bi-trash3"></i>
                             <!-- ubah jadi icon -->
                         </button>
                     </form>
@@ -90,6 +90,8 @@
         </tbody>
 
     </table>
+
+    {{ $katalog->links('pagination::bootstrap-5') }}
 
 </div>
 

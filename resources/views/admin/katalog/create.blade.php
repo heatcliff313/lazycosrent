@@ -4,7 +4,7 @@
 <br><br><br>
 <div class="container">
 <h2>Tambah Katalog</h2>
-
+<br>
 <form action="{{ route('admin.katalog.store') }}" method="POST" enctype="multipart/form-data">
 @csrf
 
@@ -14,9 +14,13 @@
 placeholder="- Kostum Krull
 - Ukuran lingkar pinggang
 - Ukuran lingkar perut
-- Lengkap dengan aksesoris"></textarea>
+- Lengkap dengan aksesoris" 
+style="height:250px;"
+></textarea>
 
-<input type="number" name="harga" class="form-control mb-2" placeholder="Harga">
+<input type="number" name="harga" class="form-control mb-2" placeholder="Harga" min="0" value="{{ old('harga') }}">
+
+<input type="number" name="stok" class="form-control mb-2" placeholder="Stok" min="1" value="{{ old('stok', 1) }}">
 
 <select name="kategori" class="form-control mb-2">
     <option value="anime">Anime</option>

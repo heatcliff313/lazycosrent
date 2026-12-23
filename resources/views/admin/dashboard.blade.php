@@ -7,28 +7,28 @@
 
 <div class="row mb-4">
     <div class="col-md-3">
-        <div class="card card-stat card-pink p-3">
+        <div class="card card-stat p-3" style="background-color: #e83e8c; color: white;">
             <h6>Total Kostum</h6>
             <h3>{{ $totalkostum }}</h3>
         </div>
     </div>
 
     <div class="col-md-3">
-        <div class="card card-stat card-blue p-3">
+        <div class="card card-stat p-3" style="background-color: #e83e8c; color: white;">
             <h6>Total Penyewaan</h6>
             <h3>{{ $totalpenyewaan }}</h3>
         </div>
     </div>
 
     <div class="col-md-3">
-        <div class="card card-stat card-purple p-3">
+        <div class="card card-stat p-3" style="background-color: #e83e8c; color: white;">
             <h6>Menunggu Konfirmasi</h6>
             <h3>{{ $penyewaanmenunggu }}</h3>
         </div>
     </div>
 
     <div class="col-md-3">
-        <div class="card card-stat card-green p-3">
+        <div class="card card-stat p-3" style="background-color: #e83e8c; color: white;">
             <h6>Penyewaan Ditolak</h6>
             <h3>{{ $penyewaanditolak }}</h3>
         </div>
@@ -65,8 +65,8 @@
                         <td>{{ $booking->user->name }}</td>
 
                         <td>
-                            {{ $booking->tanggal_mulai }} <br>
-                            s/d {{ $booking->tanggal_selesai }}
+                            {{ $booking->tanggal_mulai->format('Y-m-d') }} <br>
+                            s/d {{ $booking->tanggal_selesai->format('Y-m-d') }}
                         </td>
 
                         <td class="text-danger fw-bold">
@@ -88,6 +88,7 @@
                 @endforeach
                 </tbody>
     </table>
+    {{ $bookings->links('pagination::bootstrap-5') }}
 </div>
 
 @endsection

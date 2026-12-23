@@ -39,8 +39,8 @@
                         <td>{{ $booking->user->name }}</td>
 
                         <td>
-                            {{ $booking->tanggal_mulai }} <br>
-                            s/d {{ $booking->tanggal_selesai }}
+                            {{ $booking->tanggal_mulai->format('Y-m-d') }} <br>
+                            s/d {{ $booking->tanggal_selesai->format('Y-m-d') }}
                         </td>
 
                         <td class="text-danger fw-bold">
@@ -69,6 +69,8 @@
                 </tbody>
             </table>
 
+            {{ $bookings->links('pagination::bootstrap-5') }}
+
         </div>
     </div>
 </div>
@@ -88,13 +90,15 @@
 
                 <div class="d-flex mb-3">
                     <img src="{{ asset('storage/'.$booking->katalog->gambar) }}"
-                         width="120"
+                         width="180"
                          class="rounded me-3">
 
                     <div>
                         <h5>{{ $booking->katalog->nama }}</h5>
                         <p>ID: #{{ $booking->id }}</p>
                         <p>Pelanggan: {{ $booking->user->name }}</p>
+                        <p>Email: {{ $booking->user->email }}</p>   
+                        <p>No. Telepon: {{ $booking->user->phone }}</p>
                     </div>
                 </div>
 
@@ -102,11 +106,12 @@
 
                 <h6>Informasi Sewa</h6>
                 <p>
-                    {{ $booking->tanggal_mulai }} 
-                    s/d 
-                    {{ $booking->tanggal_selesai }}
+                    {{ $booking->tanggal_mulai->format('Y-m-d') }}
+                    s/d
+                    {{ $booking->tanggal_selesai->format('Y-m-d') }}
                 </p>
                 <p>Durasi: {{ $booking->durasi }} hari</p>
+                <p>Ukuran: {{ $booking->ukuran ?? '-' }}</p>
                 <hr>
                 
                 <h6>Total</h6>
@@ -116,8 +121,28 @@
 
                 <div class="mt-3">
                     <strong>Bukti Pembayaran:</strong><br>
-                    <img src="{{ asset('storage/'.$booking->bukti_pembayaran) }}"
-                         class="img-fluid rounded mt-2">
+                    @if($booking->bukti_pembayaran)
+                        @php
+                            $proofUrl = route('admin.penyewaan.bukti', $booking);
+                            $proofExt = strtolower(pathinfo($booking->bukti_pembayaran, PATHINFO_EXTENSION));
+                        @endphp
+                        @if($proofExt === 'pdf')
+                            <div class="mb-2">
+                                <a href="{{ $proofUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-danger">
+                                    Buka Bukti Pembayaran (PDF)
+                                </a>
+                            </div>
+                            <iframe src="{{ $proofUrl }}" loading="lazy" class="w-100 rounded border" style="height:420px;" title="Bukti Pembayaran"></iframe>
+                        @else
+                            <img src="{{ $proofUrl }}"
+                                 width="280"
+                                 loading="lazy"
+                                 class="img-fluid rounded mt-2"
+                                 alt="Bukti Pembayaran">
+                        @endif
+                    @else
+                        <p class="text-muted">Tidak ada bukti pembayaran.</p>
+                    @endif
                 </div>
 
             </div>

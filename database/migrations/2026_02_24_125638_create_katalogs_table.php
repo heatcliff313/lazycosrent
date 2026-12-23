@@ -17,6 +17,7 @@ return new class extends Migration
         $table->text('deskripsi')->nullable();
         $table->json('ukuran')->nullable();
         $table->integer('harga'); // harga tetap
+        $table->unsignedInteger('stok')->default(1);
         $table->string('gambar')->nullable();
         $table->enum('kategori', ['anime', 'game']);
         $table->timestamps();

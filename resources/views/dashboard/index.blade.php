@@ -77,11 +77,7 @@
                 {{-- Total & Status --}}
                 <div class="col-md-4 text-md-end mt-3 mt-md-0">
 
-                    <span class="badge px-3 py-2 rounded-pill
-                        @if($item->status == 'aktif') bg-purple
-                        @elseif($item->status == 'menunggu') bg-warning text-dark
-                        @endif">
-
+                    <span class="badge px-3 py-2 rounded-pill bg-warning text-dark">
                         {{ ucfirst($item->status) }}
                     </span>
 
@@ -100,6 +96,7 @@
             Tidak ada penyewaan yang menunggu konfirmasi.
         </div>
     @endforelse
+    {{ $penyewaanAktif->links('pagination::bootstrap-5') }}
 
 
     {{-- ================= RIWAYAT ================= --}}
@@ -139,8 +136,8 @@
                 </div>
 
                 <div class="col-md-4 text-md-end">
-                    <span class="badge bg-secondary rounded-pill px-3 py-2">
-                        Selesai
+                    <span class="badge bg-success rounded-pill px-3 py-2">
+                       {{ ucfirst($item->status) }}
                     </span>
 
                     <div class="mt-3">
@@ -158,6 +155,64 @@
             Belum ada riwayat penyewaan.
         </div>
           @endforelse
+    {{ $riwayat->links('pagination::bootstrap-5') }}
 
+          {{-- ================= RIWAYAT DITOLAK ================= --}}
+    <div class="d-flex justify-content-between align-items-center mt-5 mb-4">
+        <h3 class="fw-bold">Riwayat Penyewaan Ditolak</h3>
+        
+    </div>
+
+    @forelse($penyewaanditolak as $item)
+        <div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-2">
+                    <img src="{{ asset('storage/'.$item->katalog->gambar) }}"
+                         class="img-fluid rounded-3"
+                         style="height:120px; object-fit:cover;">
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-1">
+                        {{ $item->katalog->nama }}
+                    </h5>
+
+                    <small class="text-muted">
+                        ID: R00{{ $item->id }}
+                    </small>
+
+                    <div class="mt-2">
+                        <small class="text-muted">Tanggal Sewa</small>
+                        <div>
+                            {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
+                            -
+                            {{ \Carbon\Carbon::parse($item->tanggal_selesai)->translatedFormat('d F Y') }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-md-end">
+                    <span class="badge bg-danger rounded-pill px-3 py-2">
+                       {{ ucfirst($item->status) }}
+                    </span>
+
+                    <div class="mt-3">
+                        <small class="text-muted">Total Biaya</small>
+                        <h5 class="fw-bold">
+                            Rp {{ number_format($item->total_biaya,0,',','.') }}
+                        </h5>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    @empty
+        <div class="text-muted">
+            Belum ada penyewaan yang ditolak.
+        </div>
+          @endforelse
+    {{ $penyewaanditolak->links('pagination::bootstrap-5') }}
 </div>
 @endsection

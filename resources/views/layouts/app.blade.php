@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <title>Lazy Cosrent</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <!-- Mobile & PWA Optimization -->
+    <meta name="theme-color" content="#ff4d88">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Lazy Cosrent">
+    <meta name="format-detection" content="telephone=no">
+
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192x192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192x192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icons/apple-touch-icon.png') }}">
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -99,10 +112,74 @@
         transform: translateY(-5px);
         transition: 0.3s;
     }
-    .dashboard-header {
-    background: linear-gradient(135deg, #d63384, #ff4b2b);
-     margin-top: -24px; /* jika ada padding dari layout */
-}
+        .dashboard-header {
+            background: linear-gradient(135deg, #d63384, #ff4b2b);
+            margin-top: -24px; /* jika ada padding dari layout */
+        }
+
+        /* Mobile App-like Enhancements */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid #f0f0f0;
+            box-shadow: 0 -3px 15px rgba(0,0,0,0.06);
+            z-index: 1040;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .nav-link-mobile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #8e8e93;
+            text-decoration: none;
+            padding: 6px 0;
+            font-size: 0.72rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-mobile i {
+            font-size: 1.35rem;
+            margin-bottom: 2px;
+            transition: transform 0.15s ease;
+        }
+
+        .nav-link-mobile:active i {
+            transform: scale(0.85);
+        }
+
+        .nav-link-mobile.active {
+            color: #ff4d88;
+            font-weight: 600;
+        }
+
+        /* Spacing for mobile so bottom nav doesn't overlap footer or contents */
+        @media (max-width: 767.98px) {
+            body {
+                padding-top: 72px;
+                padding-bottom: 76px;
+            }
+            footer {
+                margin-bottom: 60px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding-top: 72px;
+            }
+        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100"> 
@@ -116,14 +193,72 @@
     </main>
 @if(session('success'))
 <script>
-
-    alert("{{ session('success') }}");
-
+    alert(@json(session('success')));
 </script>
 @endif
     {{-- Footer --}}
     @include('partials.footer')
+
+    {{-- Mobile Bottom Navigation & Install Banner --}}
+    @include('partials.mobile-nav')
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<!-- PWA Service Worker & Install Script -->
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => {
+                    console.log('LazyCosrent Service Worker active:', reg.scope);
+                })
+                .catch(err => {
+                    console.warn('Service Worker registration failed:', err);
+                });
+        });
+    }
+
+    let deferredPrompt = null;
+    const installBanner = document.getElementById('pwa-install-banner');
+    const btnInstall = document.getElementById('pwa-btn-install');
+    const btnDismiss = document.getElementById('pwa-btn-dismiss');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!sessionStorage.getItem('pwa_dismissed') && installBanner) {
+            installBanner.style.display = 'block';
+        }
+    });
+
+    if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    console.log('Pengguna menginstall Lazy Cosrent App');
+                }
+                deferredPrompt = null;
+                if (installBanner) installBanner.style.display = 'none';
+            }
+        });
+    }
+
+    if (btnDismiss) {
+        btnDismiss.addEventListener('click', () => {
+            if (installBanner) {
+                installBanner.style.display = 'none';
+                sessionStorage.setItem('pwa_dismissed', '1');
+            }
+        });
+    }
+
+    window.addEventListener('appinstalled', () => {
+        if (installBanner) installBanner.style.display = 'none';
+        deferredPrompt = null;
+    });
+</script>
 </body>
 </html>

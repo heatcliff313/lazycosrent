@@ -5,6 +5,7 @@
 <div class="container my-5">
 
     <!-- Back -->
+     <br><br>
     <a href="{{ route('katalog.public') }}" class="text-decoration-none text-muted">
         ← Kembali ke Katalog
     </a>
@@ -52,10 +53,6 @@
                         {{ $katalog->ukuran }}
                     @endif
                 </li>
-
-                <li><strong>Status:</strong> 
-                    {{ $katalog->status ?? 'Tersedia' }} untuk disewa
-                </li>
             </ul>
 
             <form action="{{ route('booking.create', $katalog->id) }}" method="GET">
@@ -71,7 +68,7 @@
             <h5 class="fw-bold">Deskripsi</h5>
             <ul>
                 <ul>
-@foreach(explode("\n", $katalog->deskripsi) as $item)
+@foreach(explode("\n", $katalog->deskripsi ?? '') as $item)
     @if(trim($item) != '')
         <li>{{ ltrim($item, '- ') }}</li>
     @endif

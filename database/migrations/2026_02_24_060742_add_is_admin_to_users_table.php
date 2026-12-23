@@ -7,13 +7,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Legacy migration: admin access now uses the `role` column.
+     * The unused `is_admin` column is no longer created.
      */
     public function up(): void
     {
-       Schema::table('users', function (Blueprint $table) {
-        $table->boolean('is_admin')->default(false);
-    });
+        // Intentionally left blank; see 2026_02_24_061932_add_role_to_users_table.
     }
 
     /**
@@ -21,8 +20,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            //
-        });
+        // Nothing to roll back.
     }
 };

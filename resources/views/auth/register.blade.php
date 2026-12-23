@@ -27,6 +27,9 @@
                 @error('email')
                     <small class="text-danger">{{ $message }}</small>
                 @enderror
+                <small class="text-muted">
+Email tidak dapat diubah.
+</small>
             </div>
 
             {{-- Nomor Telepon --}}

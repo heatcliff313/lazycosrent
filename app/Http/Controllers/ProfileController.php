@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\UpdateProfileRequest;
 use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
@@ -10,25 +10,20 @@ class ProfileController extends Controller
     public function index()
     {
         $user = Auth::user();
+
         return view('profile.index', compact('user'));
     }
 
-    public function update(Request $request)
+    public function update(UpdateProfileRequest $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email',
-            'phone' => 'nullable',
-        ]);
-
         $user = Auth::user();
 
+        // Email is intentionally not updated because it is fixed per account.
         $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
+            'name' => $request->validated('name'),
+            'phone' => $request->validated('phone'),
         ]);
 
-        return back()->with('success','Profil berhasil diperbarui');
+        return back()->with('success', 'Profil berhasil diperbarui');
     }
 }

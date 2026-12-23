@@ -41,12 +41,10 @@
                             Dashboard
                         </a>
                     </li>
-                    <li>
-                        <li>
-                <a class="dropdown-item" href="{{ route('profile.index') }}">
-                    <i class="bi bi-person me-2"></i> Profile
-                </a>
-            </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('profile.*') ? 'active text-pink fw-semibold' : '' }}" href="{{ route('profile.index') }}">
+                            Profile
+                        </a>
                     </li>
                     <li class="nav-item mt-2 mt-lg-0 ms-lg-3">
                         <form action="{{ route('logout') }}" method="POST">

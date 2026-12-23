@@ -56,7 +56,7 @@ value="{{ $user->name }}">
 <input type="email"
 name="email"
 class="form-control"
-value="{{ $user->email }}">
+value="{{ $user->email }}" readonly>
 </div>
 
 <div class="mb-3">

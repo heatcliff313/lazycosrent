@@ -3,7 +3,7 @@
 @section('content')
 <div class="container">
 <h2>Edit Katalog</h2>
-
+<br>
 <form action="{{ route('admin.katalog.update', $katalog->id) }}"
       method="POST"
       enctype="multipart/form-data">
@@ -20,6 +20,7 @@
 <!-- Deskripsi -->
 <textarea name="deskripsi"
           class="form-control mb-2"
+          style="height:250px;"
           placeholder="Deskripsi">{{ old('deskripsi', $katalog->deskripsi) }}</textarea>
 
 <!-- Harga -->
@@ -27,7 +28,16 @@
        name="harga"
        class="form-control mb-2"
        value="{{ old('harga', $katalog->harga) }}"
-       placeholder="Harga">
+       placeholder="Harga"
+       min="0">
+
+<!-- Stok -->
+<input type="number"
+       name="stok"
+       class="form-control mb-2"
+       value="{{ old('stok', $katalog->stok ?? 1) }}"
+       placeholder="Stok"
+       min="1">
 
 <!-- Kategori -->
 <select name="kategori" class="form-control mb-2">

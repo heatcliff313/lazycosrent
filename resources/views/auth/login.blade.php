@@ -11,7 +11,11 @@
             
             <img src="{{ asset('gambar/logo.png') }}" alt="Logo" width="150" class="me-2">
         </div>
-
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                {{ $errors->first() }}
+            </div>
+        @endif
         <!-- Card Login -->
         <div class="card shadow p-4" style="width: 400px; border-radius: 15px;">
 <h3 class="fw-bold text-center" style="color:#e83e8c;">LOGIN</h3>
